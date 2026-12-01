@@ -4,7 +4,7 @@ import logging
 import os
 import falcon.asgi
 
-from model import DgraphConnection
+from model import CassandraConnection, DgraphConnection, MongoConnection
 from resources import (
 
 
@@ -18,6 +18,17 @@ logging.basicConfig(
 log = logging.getLogger(__name__)
 
 # Lectura de variables de entorno
+DGRAPH_HOST = os.getenv('DGRAPH_HOST', 'localhost')
+DGRAPH_PORT = int(os.getenv('DGRAPH_PORT', '9080'))
+
+MONGODB_HOST = os.getenv('MONGODB_HOST', 'localhost')
+MONGODB_PORT = int(os.getenv('MONGODB_PORT', '27017'))
+MONGODB_DATABASE = os.getenv('MONGODB_DATABASE', 'app_db')
+
+CASSANDRA_HOST = os.getenv('CASSANDRA_HOST', 'localhost')
+CASSANDRA_PORT = int(os.getenv('CASSANDRA_PORT', '9042'))
+CASSANDRA_KEYSPACE = os.getenv('CASSANDRA_KEYSPACE', 'app_keyspace')
+CASSANDRA_REPLICATION_FACTOR = int(os.getenv('CASSANDRA_REPLICATION_FACTOR', '1'))
 
 
 class LoggingMiddleware:
@@ -43,12 +54,34 @@ class CORSMiddleware:
 def create_app():
     """Crea y configura la aplicación Falcon ASGI."""
 
-    try:
-        connection.connect()
-        log.info(f"Conexión exitosa a Dgraph en {DGRAPH_HOST}:{DGRAPH_PORT}")
-    except Exception as e:
-        log.error(f"Fallo al conectar con Dgraph: {e}")
-        raise
+    dgraph_connection = DgraphConnection(
+        host=DGRAPH_HOST,
+        port=DGRAPH_PORT,
+    )
+
+    mongo_connection = MongoConnection(
+        host=MONGODB_HOST,
+        port=MONGODB_PORT,
+        database=MONGODB_DATABASE,
+    )
+
+    cassandra_connection = CassandraConnection(
+        hosts=[CASSANDRA_HOST],
+        port=CASSANDRA_PORT,
+        keyspace=CASSANDRA_KEYSPACE,
+        replication_factor=CASSANDRA_REPLICATION_FACTOR,
+    )
+    for name, conn, endpoint in [
+        ("Dgraph", dgraph_conn, f"{DGRAPH_HOST}:{DGRAPH_PORT}"),
+        ("MongoDB", mongo_conn, f"{MONGODB_HOST}:{MONGODB_PORT}/{MONGODB_DATABASE}"),
+        ("Cassandra", cassandra_conn, f"{CASSANDRA_HOST}:{CASSANDRA_PORT}/{CASSANDRA_KEYSPACE}"),
+    ]:
+        try:
+            conn.connect()
+            log.info("Conexión exitosa a %s en %s", name, endpoint)
+        except Exception as e:
+            log.error("Fallo al conectar con %s: %s", name, e)
+            raise
 
     app = falcon.asgi.App(middleware=[
         LoggingMiddleware(),
