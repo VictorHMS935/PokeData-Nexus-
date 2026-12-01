@@ -59,7 +59,7 @@ class DgraphConnection:
 # Definición de Esquema: Tipos y Predicados (Personalizable para tu modelo)
 # ---------------------------------------------------------------------------
 
-DEFAULT_TYPE = 'SampleItem'
+DEFAULT_TYPE = 'PokemonData'
 
 SCHEMA = """
 type SampleItem {
