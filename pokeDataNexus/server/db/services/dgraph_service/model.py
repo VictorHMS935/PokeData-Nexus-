@@ -62,21 +62,91 @@ class DgraphConnection:
 DEFAULT_TYPE = 'PokemonData'
 
 SCHEMA = """
-type SampleItem {
-    nombre
-    categoria
-    valor
-    relacionado_con
+trainer_name: string @index(exact) .
+organization_name: @index(exact) .
+pokemon_name: string @index(exact) .
+ptype_name: string @index(exact) .
+
+
+AMISTOSO_A: [uid] .
+HOSTIL_A: [uid] .
+CONOCE_A: [uid] .
+
+PREFERENCIA_POR_TIPO: [uid] .
+AFILIADO_A: [uid] .
+PREFERENCIA_DE_POKEMON: [uid] .
+
+INCLINACION_POR: [uid] .
+AFILIADO_A_ORG: [uid] .
+ENEMISTADO_A_ORG: [uid] .
+
+SUPER_EFICAZ_HACIA: [uid] .
+EFICAZ_HACIA: [uid] .
+POCO_EFICAZ_HACIA: [uid] .
+INMUNE_HACIA: [uid] .
+ES_TIPO: [uid] .
+EVOLUCIONA_A: [uid] .
+MEGA_EVOLUCIONA_A: [uid] .
+VARIANTE_A: [uid] .
+
+type Trainer {
+  	trainer_name
+  	AMISTOSO_A
+  	HOSTIL_A
+  	CONOCE_A
+  	PREFERENCIA_POR_TIPO
+  	AFILIADO_A
+  	PREFERENCIA_DE_POKEMON
 }
 
-nombre: string @index(exact, term) .
-categoria: string @index(exact) .
-valor: string .
-relacionado_con: [uid] @reverse .
+type Organization {
+  	organization_name
+  	INCLINACION_POR
+  	AFILIADO_A_ORG
+      ENEMISTADO_A_ORG
+}
+
+type P_Type {
+  	ptype_name
+  	SUPER_EFICAZ_HACIA
+  	EFICAZ_HACIA
+  	POCO_EFICAZ_HACIA
+  	INMUNE_HACIA
+}
+
+type Pokemon {
+  	pokemon_name
+  	weight
+  	ES_TIPO
+  	EVOLUCIONA_A
 """
 
 ALL_TYPES = [
-    DEFAULT_TYPE,
+    'trainer_name: string @index(exact) .'
+    'organization_name: @index(exact) .'
+    'pokemon_name: string @index(exact) .'
+    'p.type_name: string @index(exact) .'
+
+    'AMISTOSO_A: [uid] .'
+    'HOSTIL_A: [uid] .'
+    'CONOCE_A: [uid] .'
+
+    'PREFERENCIA_POR_TIPO: [uid] .'
+    'AFILIADO_A: [uid] .'
+    'PREFERENCIA_DE_POKEMON: [uid] .'
+
+    'INCLINACION_POR: [uid] .'
+    'AFILIADO_A_ORG: [uid] .'
+    'ENEMISTADO_A_ORG: [uid] .'
+
+    'SUPER_EFICAZ_HACIA: [uid] .'
+    'EFICAZ_HACIA: [uid] .'
+    'POCO_EFICAZ_HACIA: [uid] .'
+    'INMUNE_HACIA: [uid] .'
+    'ES_TIPO: [uid] .'
+    'EVOLUCIONA_A: [uid] .'
+    'MEGA_EVOLUCIONA_A: [uid] .'
+    'VARIANTE_A: [uid] .'
 ]
 
 ALL_PREDICATES = [
@@ -85,6 +155,7 @@ ALL_PREDICATES = [
     'valor: string',
     'relacionado_con: [uid] @reverse',
 ]
+
 
 
 def set_schema(client, schema=None):
@@ -101,6 +172,20 @@ def drop_all(client):
     """Elimina todos los datos y el esquema almacenados en Dgraph."""
     log.info("Eliminando todos los datos y esquema en Dgraph (drop_all)")
     return client.alter(pydgraph.Operation(drop_all=True))
+
+
+#-----------------------------------------------------------------
+# NUEVAS DEFINICIONES
+#-----------------------------------------------------------------
+
+
+
+NAME_VARS = """
+    trainerName as var(func: eq(triner_name, $name))
+    organizationName as var(func: eq(organization_name, $name))
+    pokemonName as var(func: eq(pokemon_name, $name))
+    pkemonTypeName as var(func: eq(ptype_name, $name))
+"""
 
 
 # ---------------------------------------------------------------------------
@@ -150,16 +235,11 @@ def get_all_records(client, node_type=None, limit=100):
         all(func: type({target_type}), first: {int(limit)}) {{
             uid
             dgraph.type
-            nombre
-            categoria
-            valor
-            relacionado_con @facets {{
+            expand(_all_) {
                 uid
-                nombre
-                categoria
-                valor
-            }}
-            expand(_all_)
+                dgraph.type
+                expand(_all_)
+            }
         }}
     }}"""
     txn = client.txn(read_only=True)
@@ -179,24 +259,15 @@ def get_record_by_id(client, item_id: str):
         all(func: uid($id)) {
             uid
             dgraph.type
-            nombre
-            categoria
-            valor
-            relacionado_con @facets {
+            expand(_all_) {
                 uid
-                nombre
-                categoria
-                valor
+                dgraph.type
+                expand(_all_)
             }
-            ~relacionado_con @facets {
-                uid
-                nombre
-                categoria
-                valor
-            }
-            expand(_all_)
         }
     }"""
+
+
     txn = client.txn(read_only=True)
     try:
         response = txn.query(query, variables={'$id': item_id.strip()})
@@ -214,26 +285,15 @@ def get_record_by_id(client, item_id: str):
 
 def get_records_by_name(client, name: str, limit=100):
     """Consulta todos los nodos que coincidan con el predicado 'nombre'."""
-    query = f"""query records_by_name($name: string) {{
-        all(func: eq(nombre, $name), first: {int(limit)}) {{
+   query = f"""query records_by_name($name: string) {{
+        {_BY_NAME_VARS}
+        all(func: uid(t, r, ty, p, m), first: {safe_limit}) {{
             uid
             dgraph.type
-            nombre
-            categoria
-            valor
-            relacionado_con @facets {{
+            expand(_all_) {{
                 uid
-                nombre
-                categoria
-                valor
+                expand(_all_)
             }}
-            ~relacionado_con @facets {{
-                uid
-                nombre
-                categoria
-                valor
-            }}
-            expand(_all_)
         }}
     }}"""
     txn = client.txn(read_only=True)
@@ -298,5 +358,370 @@ def delete_record_by_id(client, item_id: str):
     try:
         txn.mutate(del_obj={'uid': item_id.strip()}, commit_now=True)
         return True
+    finally:
+        txn.discard()
+
+
+
+#----------------------------------------------------------------------------
+#   NUEVAS CONSULTAS
+#----------------------------------------------------------------------------
+
+#----------------------------------------------------------------------------
+
+"""
+query {
+  pokemon_evoluciones(func: eq(name_pokemon, "name")) {
+    name_pokemon
+    EVOLUCIONA_A {
+      name_pokemon
+      EVOLUCIONA_A {
+        name_pokemon
+      }
+    }
+  }
+}
+
+"""
+
+def get_pokemon_evoluciones(client, name_pokemon_var):
+    ##Consulta: Ver las evoluciones de un pokemon.    
+   
+    query = f"""
+    
+
+    """
+    txn = client.txn(read_only=True)
+    try:
+        response = txn.query(query, variables={'$name': name.strip()})
+        return json.loads(response.json).get('all', [])
+    finally:
+        txn.discard()
+
+#----------------------------------------------------------------------------
+
+"""
+query {
+  pokemon_preevolucion(func: eq(name_pokemon, "name")) {
+    name_pokemon
+    ~EVOLUCIONA_A {
+      name_pokemon
+        ~EVOLUCIONA_A {
+           name_pokemon
+         }
+    }
+  }
+}
+
+"""
+
+def get_pokemon_preevolucion(client, name_pokemon_var):
+    ##Consulta: Ver desde que pokemon evoluciono un pokemon.    
+   
+    query = f"""
+    """
+    txn = client.txn(read_only=True)
+    try:
+        response = txn.query(query, variables={'$name': name.strip()})
+        return json.loads(response.json).get('all', [])
+    finally:
+        txn.discard()
+
+#----------------------------------------------------------------------------
+
+"""
+query {
+  entrenador_afi(func: eq(name_trainer, "name")) {
+    name_trainer
+    AFILIADO_A {
+      org_name
+      ~AFILIADO_A {
+        name_trainer
+      }
+    }
+  }
+}
+
+"""
+
+def get_entrenador_afi(client, name_trainer_var):
+    ##Consulta: El sistema deberá permitir ver los entrenadores afiliados a x org y entrenadores afiliados.    
+    
+    query = f"""
+    """
+    txn = client.txn(read_only=True)
+    try:
+        response = txn.query(query, variables={'$name': name.strip()})
+        return json.loads(response.json).get('all', [])
+    finally:
+        txn.discard()
+
+#----------------------------------------------------------------------------
+
+"""
+query {
+  entrenador_enemistad_org(func: eq(name_trainer, "name")) {
+    name_trainer
+    ENEMISTADO_CON {
+      org_name
+      ~AFILIADO_A {
+        name_trainer
+      }
+    }
+  }
+}
+
+"""
+
+def get_entrenador_enemistad_org(client, name_trainer_var):
+    ##Consulta: El sistema deberá permitir ver los entrenadores enemistados a x org y entrenadores afiliados.    
+   
+    query = f"""
+    """
+    txn = client.txn(read_only=True)
+    try:
+        response = txn.query(query, variables={'$name': name.strip()})
+        return json.loads(response.json).get('all', [])
+    finally:
+        txn.discard()
+
+#----------------------------------------------------------------------------
+
+"""
+query {
+  tipo_eficiencia(func: eq(name_type, "name")) {
+    name_type
+    <TIPO DE EFICACIA> {
+      name_type
+      ~ES_TIPO {
+        name_pokemon
+      }
+    }
+  }
+}
+
+"""
+
+def get_tipo_eficiencia(client, name_type_Var):
+    ##Consulta: Ver que tan eficiente es un tipo frente a otro y sus pokemons.    
+   
+    query = f"""
+    """
+    txn = client.txn(read_only=True)
+    try:
+        response = txn.query(query, variables={'$name': name.strip()})
+        return json.loads(response.json).get('all', [])
+    finally:
+        txn.discard()
+
+#----------------------------------------------------------------------------
+
+"""
+query {
+  pokemon_eficiencia(func: eq(name_pokemon, "name")) {
+    name_pokemon
+    ES_TIPO {
+      name_type
+      <TIPO DE EFICACIA> {
+        name_type
+        ~ES_TIPO {
+          name_pokemon
+        }
+      }
+    }
+  }
+}
+
+"""
+
+def get_pokemon_eficiencia(client, name_pokemon_var):
+    ##Consulta: Ver que tan eficiente es un pokemon frente otro a otro tipo y sus pokemons.    
+   
+    query = f"""
+    """
+    txn = client.txn(read_only=True)
+    try:
+        response = txn.query(query, variables={'$name': name.strip()})
+        return json.loads(response.json).get('all', [])
+    finally:
+        txn.discard()
+
+#----------------------------------------------------------------------------
+
+"""
+query {
+  org_efectivos(func: eq(org_name, "name")) {
+    org_name
+    INCLINACION_POR {
+      name_type
+      ~SUPER_EFICAZ_HACIA {
+        name_type
+        ~ES_TIPO {
+          name_pokemon
+        }
+      }
+    }
+  }
+}
+
+"""
+
+def get_org_efectivos(client, name_organization_var):
+    ##Consulta: Ver los pokemones que más efectivos frente a una organización.    
+   
+    query = f"""
+    """
+    txn = client.txn(read_only=True)
+    try:
+        response = txn.query(query, variables={'$name': name.strip()})
+        return json.loads(response.json).get('all', [])
+    finally:
+        txn.discard()
+
+#----------------------------------------------------------------------------
+
+"""
+query {
+  entrenador_conocidos(func: eq(name_trainer, “name”)) {
+    name_trainer
+    CONOCE_A {
+      name_trainer
+      CONOCE_A {
+        name_trainer
+      }
+    }
+  }
+}
+
+"""
+
+def get_entrenador_conocidos(client, name_trainer_var):
+    ##Consulta: Ver que entrenadores conoce a un entrenador y quienes conocen a sus conocidos.    
+   
+    query = f"""
+    """
+    txn = client.txn(read_only=True)
+    try:
+        response = txn.query(query, variables={'$name': name.strip()})
+        return json.loads(response.json).get('all', [])
+    finally:
+        txn.discard()
+
+#----------------------------------------------------------------------------
+
+"""
+query {
+  entrenador_amistad(func: eq(name_trainer, “name”)) {
+    name_trainer
+    AMISTOSO_A {
+      name_trainer
+      AMISTOSO_A {
+        name_trainer
+      }
+    }
+  }
+}
+
+"""
+
+def get_entrenador_amistad(client, name_trainer_var):
+    ##Consulta: Ver que entrenadores conoce a un entrenador y quienes son amistosos con un entrenador y quienes son amistosos a estos.    
+   
+    query = f"""
+    """
+    txn = client.txn(read_only=True)
+    try:
+        response = txn.query(query, variables={'$name': name.strip()})
+        return json.loads(response.json).get('all', [])
+    finally:
+        txn.discard()
+
+#----------------------------------------------------------------------------
+
+"""
+query {
+  entrenador_enemigos(func: eq(name_trainer, “name”)) {
+    name_trainer
+    HOSTIL_A {
+      name_trainer
+      AMISTOSO_A {
+        name_trainer
+      }
+    }
+  }
+}
+
+"""
+
+def get_entrenador_enemigos(client, name_trainer_var):
+    ##Consulta: Ver que entrenadores están enemistados a un entrenador y cuales son alidaos a estos enemigos.    
+   
+    query = f"""
+    """
+    txn = client.txn(read_only=True)
+    try:
+        response = txn.query(query, variables={'$name': name.strip()})
+        return json.loads(response.json).get('all', [])
+    finally:
+        txn.discard()
+
+#----------------------------------------------------------------------------
+
+"""
+query {
+  entrenador_pokemon_favorito(func: eq(name_trainer, "name")) {
+    name_trainer
+    PREFERENCIA_DE_POKEMON {
+      name_pokemon
+      ES_TIPO {
+        name_type
+        <EFICACIA> {
+          name_type
+        }
+      }
+    }
+  }
+}
+
+"""
+
+def get_entrenador_pokemon_favorito(client, name_trainer_var):
+    ##Consulta: El sistema deberá permitir al usuario ver que pokémons son los que prefiere X entrenador y su eficacia.    
+   
+    query = f"""
+    """
+    txn = client.txn(read_only=True)
+    try:
+        response = txn.query(query, variables={'$name': name.strip()})
+        return json.loads(response.json).get('all', [])
+    finally:
+        txn.discard()
+
+#----------------------------------------------------------------------------
+
+"""
+query {
+  entrenador_tipo_preferido(func: eq(name_trainer, "name")) {
+    name_trainer
+    PREFERENCIA_POR_TIPO {
+      name_type
+      <EFICACIA> {
+        name_type
+      }
+    }
+  }
+}
+
+"""
+
+def get_entrenador_tipo_preferido(client, name_trainer_var):
+    ##Consulta: Permite ver el tipo las preferencias de tipo de un entrenador y su eficacia    
+    
+    query = f"""
+    """
+    txn = client.txn(read_only=True)
+    try:
+        response = txn.query(query, variables={'$name': name.strip()})
+        return json.loads(response.json).get('all', [])
     finally:
         txn.discard()
