@@ -71,10 +71,14 @@ def create_app():
         keyspace=CASSANDRA_KEYSPACE,
         replication_factor=CASSANDRA_REPLICATION_FACTOR,
     )
-    for name, conn, endpoint in [
-        ("Dgraph", dgraph_conn, f"{DGRAPH_HOST}:{DGRAPH_PORT}"),
-        ("MongoDB", mongo_conn, f"{MONGODB_HOST}:{MONGODB_PORT}/{MONGODB_DATABASE}"),
-        ("Cassandra", cassandra_conn, f"{CASSANDRA_HOST}:{CASSANDRA_PORT}/{CASSANDRA_KEYSPACE}"),
+
+
+    """Por cada base de datos, desenpaqueta sus componenetes 
+    para mandarlos con informacion existosa o fallada."""
+    for name, connection, endpoint in [
+        ("Dgraph", dgraph_connection, f"{DGRAPH_HOST}:{DGRAPH_PORT}"),
+        ("MongoDB", mongo_connection, f"{MONGODB_HOST}:{MONGODB_PORT}/{MONGODB_DATABASE}"),
+        ("Cassandra", cassandra_connection, f"{CASSANDRA_HOST}:{CASSANDRA_PORT}/{CASSANDRA_KEYSPACE}"),
     ]:
         try:
             conn.connect()
