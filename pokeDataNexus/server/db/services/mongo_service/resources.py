@@ -15,7 +15,7 @@ log = logging.getLogger(__name__)
 # Health: Comprobar conexion con MongoDB
 # ---------------------------------------------------------------------------
 
-class HealthResource:
+class mHealthResource:
     """Endpoint para comprobar la disponibilidad de MongoDB."""
 
     def __init__(self, conn):
@@ -51,7 +51,7 @@ class HealthResource:
             resp.status = falcon.HTTP_500
 
 #Creacion de indices
-class SetupResource:
+class mSetupResource:
     """Endpoint administrativo para inicializar los indices."""
 
     def __init__(self, conn):
@@ -82,7 +82,7 @@ class SetupResource:
 # ---------------------------------------------------------------------------
 # RF-MON-01: Consultar informacion de un Pokemon
 # ---------------------------------------------------------------------------
-class PokemonResource:
+class mPokemonResource:
     """Recurso para consultar informacion de Pokemon."""
 
     def __init__(self, conn):
@@ -152,7 +152,7 @@ class PokemonResource:
 # ---------------------------------------------------------------------------
 # RF-MON-05: Consultar Pokemon por tipo
 # ---------------------------------------------------------------------------
-class PokemonTypeResource:
+class mPokemonTypeResource:
     """Recurso para consultar Pokemon pertenecientes a un tipo."""
 
     def __init__(self, conn):
@@ -196,7 +196,7 @@ class PokemonTypeResource:
 # ---------------------------------------------------------------------------
 # RF-MON-06: Consultar tipos de un Pokemon
 # ---------------------------------------------------------------------------
-class PokemonTypesResource:
+class mPokemonTypesResource:
     """Recurso para consultar los tipos de un Pokemon."""
 
     def __init__(self, conn):
@@ -248,7 +248,7 @@ class PokemonTypesResource:
 # ---------------------------------------------------------------------------
 # RF-MON-08: Comparar estadisticas de dos Pokemon
 # ---------------------------------------------------------------------------
-class PokemonCompareResource:
+class mPokemonCompareResource:
     """Recurso para comparar estadisticas base de dos Pokemon."""
 
     def __init__(self, conn):
@@ -326,7 +326,7 @@ class PokemonCompareResource:
 # RF-MON-02 y RF-MON-03: Consultar entrenadores
 # ---------------------------------------------------------------------------
 
-class TrainersResource:
+class mTrainersResource:
     """Recurso para consultar entrenadores por region o nombre."""
 
     def __init__(self, conn):
@@ -375,7 +375,7 @@ class TrainersResource:
 # RF-MON-04: Consultar entrenadores por organizacion
 # ---------------------------------------------------------------------------
 
-class TrainersByOrganizationResource:
+class mTrainersByOrganizationResource:
     """Recurso para consultar entrenadores de una organizacion."""
 
     def __init__(self, conn):
@@ -429,7 +429,7 @@ class TrainersByOrganizationResource:
 # ---------------------------------------------------------------------------
 # RF-MON-07: Consultar equipo de un entrenador
 # ---------------------------------------------------------------------------
-class TrainerTeamResource:
+class mTrainerTeamResource:
     """Recurso para consultar los Pokemon actuales de un entrenador."""
 
     def __init__(self, conn):

@@ -564,7 +564,7 @@ def get_entrenador_afi(client, trainer_name_var):
         response = txn.query(query, variables={'$trainer_name_var': trainer_name_var.strip()})
         return json.loads(response.json).get('entrenador_afi', [])
     finally:
-        txn.discard
+        txn.discard()
 #----------------------------------------------------------------------------
 
 """
