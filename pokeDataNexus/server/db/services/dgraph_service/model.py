@@ -345,13 +345,7 @@ def seguir_ruta(nodos, ruta):
 
 
 def consulta_con_desglose(client, mongo_db, consulta, valor, rutas, tipo, *extra):
-  """
-  consulta: función get_* de Dgraph a ejecutar
-  valor:    nombre a buscar (pokemon, entrenador...)
-  rutas:    lista de rutas hacia lo que se desglosa, o una función(opcion) que la arma
-  tipo:     "Pokemon" | "Trainer" | "Organization"
-  extra:    argumentos adicionales para la consulta (ej. opcion)
-  """
+
   relaciones = consulta(client, valor, *extra)
 
   if callable(rutas):
