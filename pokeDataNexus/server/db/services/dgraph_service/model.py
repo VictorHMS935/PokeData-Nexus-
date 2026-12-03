@@ -152,6 +152,11 @@ EFICACIA = {
   4: "INMUNE_HACIA",
 }
 
+BUSQUEDAS_MONGO = {
+    "Pokemon":      ("pokemon_name",      mongo_model.find_pokemon_by_name),
+    "Trainer":      ("trainer_name",      mongo_model.find_trainer_by_name),
+    "Organization": ("organization_name", mongo_model.find_organization_by_name),
+}
 
 # ---------------------------------------------------------------------------
 # Inserción, Relaciones y Operaciones Simplificadas
@@ -411,6 +416,18 @@ def consultar_entrenador_amistad(client, mongo_db, nombre):
 def consultar_entrenador_enemigos(client, mongo_db, nombre):
   return consulta_con_desglose(client, mongo_db, get_entrenador_enemigos, nombre,
     [["HOSTIL_A"], ["HOSTIL_A", "AMISTOSO_A"]], "Trainer")
+
+def consultar_tipo_eficiencia(client, mongo_db, nombre, opcion):
+  return _consulta_con_desglose(client, mongo_db, get_tipo_eficiencia, nombre,
+    [[EFICACIA[opcion], "~ES_TIPO"]], "Pokemon", opcion)
+
+def consultar_pokemon_eficiencia(client, mongo_db, nombre, opcion):
+  return _consulta_con_desglose(client, mongo_db, get_pokemon_eficiencia, nombre,
+    [["ES_TIPO", EFICACIA[opcion], "~ES_TIPO"]], "Pokemon", opcion)
+
+def consultar_entrenador_pokemon_favorito(client, mongo_db, nombre, opcion):
+  return _consulta_con_desglose(client, mongo_db, get_entrenador_pokemon_favorito, nombre,
+    [["PREFERENCIA_DE_POKEMON"]], "Pokemon", opcion)
 
 #----------------------------------------------------------------------------
 #   NUEVAS CONSULTAS
