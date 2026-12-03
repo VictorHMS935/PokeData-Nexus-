@@ -10,6 +10,7 @@ Permite definir esquemas, insertar nodos a partir de diccionarios, crear aristas
 import json
 import logging
 import time
+from services.mongo_service import model as mongo_model
 
 import pydgraph
 
@@ -131,7 +132,6 @@ def drop_all(client):
   log.info("Eliminando todos los datos y esquema en Dgraph (drop_all)")
   return client.alter(pydgraph.Operation(drop_all=True))
 
-
 #-----------------------------------------------------------------
 # NUEVAS DEFINICIONES
 #-----------------------------------------------------------------
@@ -139,17 +139,17 @@ def drop_all(client):
 
 
 NAME_VARS = """
-    trainerName as var(func: eq(triner_name, $name))
-    organizationName as var(func: eq(organization_name, $name))
-    pokemonName as var(func: eq(pokemon_name, $name))
-    pkemonTypeName as var(func: eq(ptype_name, $name))
+  trainerName as var(func: eq(triner_name, $name))
+  organizationName as var(func: eq(organization_name, $name))
+  pokemonName as var(func: eq(pokemon_name, $name))
+  pkemonTypeName as var(func: eq(ptype_name, $name))
 """
 
 EFICACIA = {
-    1: "SUPER_EFICAZ_HACIA",
-    2: "EFICAZ_HACIA",
-    3: "POCO_EFICAZ_HACIA",
-    4: "INMUNE_HACIA",
+  1: "SUPER_EFICAZ_HACIA",
+  2: "EFICAZ_HACIA",
+  3: "POCO_EFICAZ_HACIA",
+  4: "INMUNE_HACIA",
 }
 
 
@@ -160,15 +160,15 @@ EFICACIA = {
 def _is_valid_uid(uid: str) -> bool:
   """Verifica si una cadena tiene el formato hexadecimal de UID de Dgraph (ej. '0x1')."""
   if not uid or not isinstance(uid, str):
-      return False
+    return False
   uid = uid.strip()
   if not uid.startswith('0x'):
-      return False
+    return False
   try:
-      int(uid, 16)
-      return True
+    int(uid, 16)
+    return True
   except ValueError:
-      return False
+    return False
 
 
 def insert_record(client, data: dict, node_type=None):
@@ -182,13 +182,12 @@ def insert_record(client, data: dict, node_type=None):
 
   txn = client.txn()
   try:
-      resp = txn.mutate(set_obj=node, commit_now=True)
-      uid = list(resp.uids.values())[0] if resp.uids else node.get('uid')
-      node['uid'] = uid
-      return node
+    resp = txn.mutate(set_obj=node, commit_now=True)
+    uid = list(resp.uids.values())[0] if resp.uids else node.get('uid')
+    node['uid'] = uid
+    return node
   finally:
-      txn.discard()
-
+    txn.discard()
 
 def get_all_records(client, node_type=None, limit=100):
   """
@@ -197,22 +196,23 @@ def get_all_records(client, node_type=None, limit=100):
   """
   target_type = node_type or DEFAULT_TYPE
   query = f"""{{
-      all(func: type({target_type}), first: {int(limit)}) {{
-          uid
-          dgraph.type
-          expand(_all_) {
-              uid
-              dgraph.type
-              expand(_all_)
-          }
+    all(func: type({target_type}), first: {int(limit)}) {{
+      uid
+      dgraph.type
+      expand(_all_) {{
+        uid
+        dgraph.type
+        expand(_all_)
       }}
-  }}"""
+    }}
+  }}
+  """
   txn = client.txn(read_only=True)
   try:
-      response = txn.query(query)
-      return json.loads(response.json).get('all', [])
+    response = txn.query(query)
+    return json.loads(response.json).get('all', [])
   finally:
-      txn.discard()
+    txn.discard()d()
 
 
 def get_record_by_id(client, item_id: str):
@@ -221,16 +221,17 @@ def get_record_by_id(client, item_id: str):
       return None
 
   query = """query record_by_id($id: string) {
-      all(func: uid($id)) {
-          uid
-          dgraph.type
-          expand(_all_) {
-              uid
-              dgraph.type
-              expand(_all_)
-          }
+    all(func: uid($id)) {
+      uid
+      dgraph.type
+      expand(_all_) {
+        uid
+        dgraph.type
+        expand(_all_)
       }
-  }"""
+    }
+  }
+  """
 
 
   txn = client.txn(read_only=True)
@@ -253,20 +254,20 @@ def get_records_by_name(client, name: str, limit=100):
   query = f"""query records_by_name($name: string) {{
       {_BY_NAME_VARS}
       all(func: uid(t, r, ty, p, m), first: {safe_limit}) {{
+        uid
+        dgraph.type
+        expand(_all_) {{
           uid
-          dgraph.type
-          expand(_all_) {{
-              uid
-              expand(_all_)
-          }}
+          expand(_all_)
+        }}
       }}
   }}"""
   txn = client.txn(read_only=True)
   try:
-      response = txn.query(query, variables={'$name': name.strip()})
-      return json.loads(response.json).get('all', [])
+    response = txn.query(query, variables={'$name': name.strip()})
+    return json.loads(response.json).get('all', [])
   finally:
-      txn.discard()
+    txn.discard()
 
 
 def get_record_by_name(client, name: str):
@@ -283,34 +284,34 @@ def add_relationship(client, from_uid: str, to_uid: str, predicate='relacionado_
   """
   source = get_record_by_id(client, from_uid)
   if not source:
-      raise ValueError(f"Nodo origen con UID '{from_uid}' no encontrado")
+    raise ValueError(f"Nodo origen con UID '{from_uid}' no encontrado")
 
   target = get_record_by_id(client, to_uid)
   if not target:
-      raise ValueError(f"Nodo destino con UID '{to_uid}' no encontrado")
+    raise ValueError(f"Nodo destino con UID '{to_uid}' no encontrado")
 
   target_ref = {'uid': to_uid.strip()}
   if facets and isinstance(facets, dict):
-      for k, v in facets.items():
-          if v is not None and v != '':
-              target_ref[f"{predicate}|{k}"] = v
+    for k, v in facets.items():
+      if v is not None and v != '':
+        target_ref[f"{predicate}|{k}"] = v
 
   mutation = {
-      'uid': from_uid.strip(),
-      predicate: [target_ref],
+    'uid': from_uid.strip(),
+    predicate: [target_ref],
   }
 
   txn = client.txn()
   try:
-      txn.mutate(set_obj=mutation, commit_now=True)
-      return {
-          'from_uid': from_uid.strip(),
-          'to_uid': to_uid.strip(),
-          'predicate': predicate,
-          'facets': facets or {},
-      }
+    txn.mutate(set_obj=mutation, commit_now=True)
+    return {
+      'from_uid': from_uid.strip(),
+      'to_uid': to_uid.strip(),
+      'predicate': predicate,
+      'facets': facets or {},
+    }
   finally:
-      txn.discard()
+    txn.discard()
 
 
 def delete_record_by_id(client, item_id: str):
@@ -326,13 +327,101 @@ try:
 finally:
     txn.discard()
 
+#----------------------------------------------------------------------------
+#   FUNCIONE dgprah x mongo
+#----------------------------------------------------------------------------    
+def seguir_ruta(nodos, ruta):
+    nodos_actuales = nodos
 
+    for clave in ruta:
+      siguientes_nodos = []
+      for nodo in nodos_actuales:
+        hijos = nodo.get(clave, [])
+        for hijo in hijos:
+          siguientes_nodos.append(hijo)
+      nodos_actuales = siguientes_nodos
+
+    return nodos_actuales
+
+
+def consulta_con_desglose(client, mongo_db, consulta, valor, rutas, tipo, *extra):
+  """
+  consulta: función get_* de Dgraph a ejecutar
+  valor:    nombre a buscar (pokemon, entrenador...)
+  rutas:    lista de rutas hacia lo que se desglosa, o una función(opcion) que la arma
+  tipo:     "Pokemon" | "Trainer" | "Organization"
+  extra:    argumentos adicionales para la consulta (ej. opcion)
+  """
+  relaciones = consulta(client, valor, *extra)
+
+  if callable(rutas):
+    rutas = rutas(*extra)
+
+  campo, buscar = BUSQUEDAS_MONGO[tipo]
+
+  nombres = []
+  for ruta in rutas:
+    nodos_alcanzados = seguir_ruta(relaciones, ruta)
+    for nodo in nodos_alcanzados:
+      if campo in nodo:
+        nombres.append(nodo[campo])
+
+  nombres_unicos = []
+  for nombre in nombres:
+    if nombre not in nombres_unicos:
+        nombres_unicos.append(nombre)
+
+  fichas = []
+  for nombre in nombres_unicos:
+    ficha = buscar(mongo_db, nombre)
+    if ficha:
+      fichas.append(ficha)
+
+  return {
+    "relaciones": relaciones,
+    "desglose": fichas,
+  }
+
+#----------------------------------------------------------------------------
+#   FUNCIONES DE RUTAS
+#----------------------------------------------------------------------------
+
+def consultar_pokemon_evoluciones(client, mongo_db, nombre):
+  return consulta_con_desglose(client, mongo_db, get_pokemon_evoluciones, nombre,
+    [["EVOLUCIONA_A"], ["EVOLUCIONA_A", "EVOLUCIONA_A"]], "Pokemon")
+
+def consultar_pokemon_preevolucion(client, mongo_db, nombre):
+  return consulta_con_desglose(client, mongo_db, get_pokemon_preevolucion, nombre,
+    [["~EVOLUCIONA_A"], ["~EVOLUCIONA_A", "~EVOLUCIONA_A"]], "Pokemon")
+
+def consultar_entrenador_afi(client, mongo_db, nombre):
+  return consulta_con_desglose(client, mongo_db, get_entrenador_afi, nombre,
+    [["AFILIADO_A", "~AFILIADO_A"], ["AFILIADO_A", "~AFILIADO_A_ORG"]], "Trainer")
+
+def consultar_entrenador_enemistad_org(client, mongo_db, nombre):
+  return consulta_con_desglose(client, mongo_db, get_entrenador_enemistad_org, nombre,
+    [["ENEMISTADO_A_ORG", "~AFILIADO_A"], ["ENEMISTADO_A_ORG", "~AFILIADO_A_ORG"]], "Trainer")
+
+def consultar_org_efectivos(client, mongo_db, nombre):
+  return consulta_con_desglose(client, mongo_db, get_org_efectivos, nombre,
+    [["INCLINACION_POR", "~SUPER_EFICAZ_HACIA", "~ES_TIPO"]], "Pokemon")
+
+def consultar_entrenador_conocidos(client, mongo_db, nombre):
+  return consulta_con_desglose(client, mongo_db, get_entrenador_conocidos, nombre,
+    [["CONOCE_A"], ["CONOCE_A", "CONOCE_A"]], "Trainer")
+
+def consultar_entrenador_amistad(client, mongo_db, nombre):
+  return consulta_con_desglose(client, mongo_db, get_entrenador_amistad, nombre,
+    [["AMISTOSO_A"], ["AMISTOSO_A", "AMISTOSO_A"]], "Trainer")
+
+def consultar_entrenador_enemigos(client, mongo_db, nombre):
+  return consulta_con_desglose(client, mongo_db, get_entrenador_enemigos, nombre,
+    [["HOSTIL_A"], ["HOSTIL_A", "AMISTOSO_A"]], "Trainer")
 
 #----------------------------------------------------------------------------
 #   NUEVAS CONSULTAS
 #----------------------------------------------------------------------------
 
-#----------------------------------------------------------------------------
 
 """
 query {
@@ -347,19 +436,6 @@ query {
   }
 }
 
-"""
-"""
-    query record_by_id($id: string) {
-      all(func: uid($id)) {
-          uid
-          dgraph.type
-          expand(_all_) {
-              uid
-              dgraph.type
-              expand(_all_)
-          }
-      }
-    }
 """
 
 

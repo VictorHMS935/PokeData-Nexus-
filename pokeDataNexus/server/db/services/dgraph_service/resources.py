@@ -9,7 +9,7 @@ import model
 log = logging.getLogger(__name__)
 
 
-class HealthResource:
+class pHealthResource:
     """Endpoint para verificar el estado de salud de la API y de Dgraph."""
 
     def __init__(self, conn):
@@ -24,7 +24,7 @@ class HealthResource:
             resp.status = falcon.HTTP_503
 
 
-class SetupResource:
+class pSetupResource:
     """Endpoint administrativo para definir y aplicar el esquema del grafo en Dgraph."""
 
     def __init__(self, conn):
@@ -47,7 +47,7 @@ class SetupResource:
             resp.status = falcon.HTTP_500
 
 
-class DropResource:
+class pDropResource:
     """Endpoint administrativo para eliminar todos los datos y el esquema de Dgraph."""
 
     def __init__(self, conn):
@@ -73,11 +73,12 @@ class DropResource:
 # ---------------------------------------------------------------------------
  
 
- class PokemonResource:
-    """Recurso para consultas de Pokemon."""
+ class pPokemonResource:
+    """Recurso para consultas de Pokemon (Dgraph + Mongo)."""
 
-    def __init__(self, conn):
-        self.conn = conn
+    def __init__(self, dgraph_conn, mongo_db):
+        self.client = dgraph_conn.client
+        self.mongo_db = mongo_db
 
     async def on_get(self, req, resp, name):
         consulta = req.get_param('consulta')
@@ -85,20 +86,26 @@ class DropResource:
 
         try:
             if consulta == 'evoluciones':
-                data = model.get_pokemon_evoluciones(self.conn.client, name)
+                data = model.consultar_pokemon_evoluciones(self.client, self.mongo_db, name)
             elif consulta == 'preevolucion':
-                data = model.get_pokemon_preevolucion(self.conn.client, name)
+                data = model.consultar_pokemon_preevolucion(self.client, self.mongo_db, name)
             elif consulta == 'eficiencia':
-                data = model.get_pokemon_eficiencia(self.conn.client, name, opcion)
+                if opcion not in (1, 2, 3, 4):
+                    raise ValueError('opcion fuera de rango')
+                data = model.get_pokemon_eficiencia(self.client, name, opcion)
             else:
                 raise ValueError('consulta invalida')
+
             if not data:
                 resp.media = {'error': f'No se encontraron resultados para Pokemon "{name}"'}
                 resp.status = falcon.HTTP_404
                 return
+
             resp.media = {'status': 'success', 'data': data}
         except ValueError:
-            resp.media = {'error': 'Parametros invalidos: consulta (evoluciones, preevolucion, eficiencia) u opcion (1 a 4)'}
+            resp.media = {
+                'error': 'Parametros invalidos: consulta (evoluciones, preevolucion, eficiencia) u opcion (1 a 4)'
+            }
             resp.status = falcon.HTTP_400
         except Exception as e:
             log.exception(f"Error en PokemonResource para {name}")
@@ -106,43 +113,49 @@ class DropResource:
             resp.status = falcon.HTTP_500
 
 
-class TrainerResource:
-    """Recurso para consultas de entrenadores."""
+class pTrainerResource:
+    """Recurso para consultas de entrenadores (Dgraph + Mongo)."""
 
-    def __init__(self, conn):
-        self.conn = conn
+    def __init__(self, dgraph_conn, mongo_db):
+        self.client = dgraph_conn.client
+        self.mongo_db = mongo_db
 
     async def on_get(self, req, resp, name):
         consulta = req.get_param('consulta')
         opcion = req.get_param_as_int('opcion')
 
-        if opcion > 4 or opcion < 1:
-            resp.medio = {'error': f'Valores de opcion fuera de rango {opcion}'}
-
         try:
             if consulta == 'afiliaciones':
-                data = model.get_entrenador_afi(self.conn.client, name)
+                data = model.consultar_entrenador_afi(self.client, self.mongo_db, name)
             elif consulta == 'enemistad_org':
-                data = model.get_entrenador_enemistad_org(self.conn.client, name)
+                data = model.consultar_entrenador_enemistad_org(self.client, self.mongo_db, name)
             elif consulta == 'conocidos':
-                data = model.get_entrenador_conocidos(self.conn.client, name)
+                data = model.consultar_entrenador_conocidos(self.client, self.mongo_db, name)
             elif consulta == 'amistades':
-                data = model.get_entrenador_amistad(self.conn.client, name)
+                data = model.consultar_entrenador_amistad(self.client, self.mongo_db, name)
             elif consulta == 'enemigos':
-                data = model.get_entrenador_enemigos(self.conn.client, name)
+                data = model.consultar_entrenador_enemigos(self.client, self.mongo_db, name)
             elif consulta == 'pokemon_favorito':
-                data = model.get_entrenador_pokemon_favorito(self.conn.client, name, opcion)
+                if opcion not in (1, 2, 3, 4):
+                    raise ValueError('opcion fuera de rango')
+                data = model.get_entrenador_pokemon_favorito(self.client, name, opcion)
             elif consulta == 'tipo_preferido':
-                data = model.get_entrenador_tipo_preferido(self.conn.client, name, opcion)
+                if opcion not in (1, 2, 3, 4):
+                    raise ValueError('opcion fuera de rango')
+                data = model.get_entrenador_tipo_preferido(self.client, name, opcion)
             else:
                 raise ValueError('consulta invalida')
+
             if not data:
                 resp.media = {'error': f'No se encontraron datos para el entrenador "{name}"'}
                 resp.status = falcon.HTTP_404
                 return
+
             resp.media = {'status': 'success', 'data': data}
         except ValueError:
-            resp.media = {'error': 'Parametros invalidos: consulta (afiliaciones, enemistad_org, conocidos, amistades, enemigos, pokemon_favorito, tipo_preferido) u opcion (1 a 4)'}
+            resp.media = {
+                'error': 'Parametros invalidos: consulta (afiliaciones, enemistad_org, conocidos, amistades, enemigos, pokemon_favorito, tipo_preferido) u opcion (1 a 4)'
+            }
             resp.status = falcon.HTTP_400
         except Exception as e:
             log.exception(f"Error en TrainerResource para {name}")
@@ -150,21 +163,24 @@ class TrainerResource:
             resp.status = falcon.HTTP_500
 
 
-class TypeResource:
+class pTypeResource:
     """Recurso para consultas de tipos de Pokemon."""
 
-    def __init__(self, conn):
-        self.conn = conn
+    def __init__(self, dgraph_conn):
+        self.client = dgraph_conn.client
 
     async def on_get(self, req, resp, name):
         opcion = req.get_param_as_int('opcion')
 
         try:
-            data = model.get_tipo_eficiencia(self.conn.client, name, opcion)
+            if opcion not in (1, 2, 3, 4):
+                raise ValueError('opcion fuera de rango')
+            data = model.get_tipo_eficiencia(self.client, name, opcion)
             if not data:
                 resp.media = {'error': f'No se encontraron resultados para el tipo "{name}"'}
                 resp.status = falcon.HTTP_404
                 return
+
             resp.media = {'status': 'success', 'data': data}
         except ValueError:
             resp.media = {'error': 'El parametro opcion debe ser un entero entre 1 y 4'}
@@ -175,19 +191,21 @@ class TypeResource:
             resp.status = falcon.HTTP_500
 
 
-class OrganizationResource:
-    """Recurso para consultas de organizaciones."""
+class pOrganizationResource:
+    """Recurso para consultas de organizaciones (Dgraph + Mongo)."""
 
-    def __init__(self, conn):
-        self.conn = conn
+    def __init__(self, dgraph_conn, mongo_db):
+        self.client = dgraph_conn.client
+        self.mongo_db = mongo_db
 
     async def on_get(self, req, resp, name):
         try:
-            data = model.get_org_efectivos(self.conn.client, name)
+            data = model.consultar_org_efectivos(self.client, self.mongo_db, name)
             if not data:
                 resp.media = {'error': f'No se encontraron resultados para la organizacion "{name}"'}
                 resp.status = falcon.HTTP_404
                 return
+
             resp.media = {'status': 'success', 'data': data}
         except Exception as e:
             log.exception(f"Error en OrganizationResource para {name}")
