@@ -1,6 +1,4 @@
-# iteso-bdnr-final-project-template
-
-Plantilla (template) para el proyecto final de la materia de **Bases de Datos No Relacionales (BDNR)** en ITESO.
+# iteso-bdnr-final-project
 
 ---
 
@@ -8,9 +6,9 @@ Plantilla (template) para el proyecto final de la materia de **Bases de Datos No
 
 | Nombre | Expediente |
 | :--- | :--- |
-| *Nombre Completo 1* | *XXXXXX* |
-| *Nombre Completo 2* | *XXXXXX* |
-| *Nombre Completo 3* | *XXXXXX* |
+| Daniel Isrrael Contreras Mendoza |  757541 |
+| Victor Hugo Magallan Salas | 759484 |
+| Paulina Campillo Baldwin  | 756993 |
 
 ---
 
