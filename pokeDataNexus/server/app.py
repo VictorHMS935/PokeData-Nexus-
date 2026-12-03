@@ -131,14 +131,14 @@ def create_app():
 
     p_pokemon_resource = pPokemonResource(dgraph_connection, mongo_connection)
     p_trainer_resource = pTrainerResource(dgraph_connection, mongo_connection)
-    p_type_resource = pTypeResource(dgraph_connection, mongo_connection)
+    p_type_resource = pTypeResource(dgraph_connection)
     p_organization_resource = pOrganizationResource(dgraph_connection, mongo_connection)
 
     # ------------------------------------------------------------------
     # Registro de rutas REST
     # ------------------------------------------------------------------
 
-    # ================== MongoDB ==================
+    # ================== MongoDB  ==================
 
     # Estado y administración
     app.add_route('/mongo/health', m_health_resource)

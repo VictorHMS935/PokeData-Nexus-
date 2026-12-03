@@ -82,7 +82,7 @@ type Pokemon {
   MEGA_EVOLUCIONA_A
   VARIANTE_A
 }
-
+"""
 ALL_TYPES = [
   'trainer_name: string @index(exact) .'
   'organization_name: @index(exact) .'
@@ -146,9 +146,6 @@ def M_buscar_trainer(db, nombre):
     resultados = mongo_model.get_trainers(db, name=nombre)
     return resultados[0] if resultados else None
 
-def M_buscar_organization(db, nombre):
-    return mongo_model.get_organization(db, name=nombre)
-
 
 #-----------------------------------------------------------------
 # NUEVAS DEFINICIONES
@@ -173,7 +170,6 @@ EFICACIA = {
 BUSQUEDAS_MONGO = {
     "Pokemon":      ("pokemon_name",      M_buscar_pokemon),
     "Trainer":      ("trainer_name",      M_buscar_trainer),
-    "Organization": ("organization_name", M_buscar_organization),
 }
 
 # ---------------------------------------------------------------------------
@@ -436,15 +432,15 @@ def consultar_entrenador_enemigos(client, mongo_db, nombre):
     [["HOSTIL_A"], ["HOSTIL_A", "AMISTOSO_A"]], "Trainer")
 
 def consultar_tipo_eficiencia(client, mongo_db, nombre, opcion):
-  return _consulta_con_desglose(client, mongo_db, get_tipo_eficiencia, nombre,
+  return consulta_con_desglose(client, mongo_db, get_tipo_eficiencia, nombre,
     [[EFICACIA[opcion], "~ES_TIPO"]], "Pokemon", opcion)
 
 def consultar_pokemon_eficiencia(client, mongo_db, nombre, opcion):
-  return _consulta_con_desglose(client, mongo_db, get_pokemon_eficiencia, nombre,
+  return consulta_con_desglose(client, mongo_db, get_pokemon_eficiencia, nombre,
     [["ES_TIPO", EFICACIA[opcion], "~ES_TIPO"]], "Pokemon", opcion)
 
 def consultar_entrenador_pokemon_favorito(client, mongo_db, nombre, opcion):
-  return _consulta_con_desglose(client, mongo_db, get_entrenador_pokemon_favorito, nombre,
+  return consulta_con_desglose(client, mongo_db, get_entrenador_pokemon_favorito, nombre,
     [["PREFERENCIA_DE_POKEMON"]], "Pokemon", opcion)
 
 #----------------------------------------------------------------------------
