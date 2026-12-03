@@ -1,11 +1,7 @@
 """Endpoints y lógica de rutas del servicio de Dgraph."""
 
-#!/usr/bin/env python3
-"""
-Clases de recursos Falcon para la API REST con Dgraph (Esqueleto Genérico).
-Expone endpoints estándar para comprobación de salud, inicialización de esquema,
-operaciones CRUD de nodos y creación de relaciones (aristas con facets).
-"""
+
+
 import logging
 import falcon
 import model
@@ -71,167 +67,129 @@ class DropResource:
             resp.status = falcon.HTTP_500
 
 
-class DataResource:
-    """
-    Recurso plantilla para operaciones del modelo de datos en Dgraph.
-    Personalizable según los requerimientos de la aplicación.
-    """
-
-    def __init__(self, conn):
-        self.conn = conn
-
-    async def on_get(self, req, resp):
-        """GET /data — Consulta nodos con límite opcional y filtro por nombre"""
-        try:
-            name = req.get_param('name') or req.get_param('nombre')
-            node_type = req.get_param('type')
-            limit = req.get_param_as_int('limit') or 100
-            if name:
-                items = model.get_records_by_name(self.conn.client, name, limit=limit)
-            else:
-                items = model.get_all_records(self.conn.client, node_type=node_type, limit=limit)
-            resp.media = {'count': len(items), 'data': items}
-        except Exception as e:
-            log.exception("Error al consultar registros")
-            resp.media = {'error': str(e)}
-            resp.status = falcon.HTTP_500
-
-    async def on_post(self, req, resp):
-        """POST /data — Inserta un nodo directamente desde el JSON recibido"""
-        try:
-            body = await req.get_media() or {}
-            if not body:
-                resp.media = {'error': "Cuerpo JSON requerido"}
-                resp.status = falcon.HTTP_400
-                return
-
-            resultado = model.insert_record(self.conn.client, body)
-            resp.media = {'status': 'created', 'item': resultado}
-            resp.status = falcon.HTTP_201
-        except Exception as e:
-            log.exception("Error al insertar registro")
-            resp.media = {'error': str(e)}
-            resp.status = falcon.HTTP_500
-
-
-class ItemResource:
-    """
-    Recurso para consultar o eliminar nodos específicos por UID.
-    """
-
-    def __init__(self, conn):
-        self.conn = conn
-
-    async def on_get(self, req, resp, item_id):
-        """GET /data/{item_id} — Consulta un nodo específico por su UID"""
-        try:
-            item = model.get_record_by_id(self.conn.client, item_id)
-            if not item:
-                resp.media = {'error': f'Nodo con UID {item_id} no encontrado'}
-                resp.status = falcon.HTTP_404
-                return
-            resp.media = {'status': 'success', 'item': item}
-        except Exception as e:
-            log.exception(f"Error al consultar nodo {item_id}")
-            resp.media = {'error': str(e)}
-            resp.status = falcon.HTTP_500
-
-    async def on_delete(self, req, resp, item_id):
-        """DELETE /data/{item_id} — Elimina un nodo específico por su UID"""
-        try:
-            deleted = model.delete_record_by_id(self.conn.client, item_id)
-            if not deleted:
-                resp.media = {'error': f'Nodo con UID {item_id} no encontrado'}
-                resp.status = falcon.HTTP_404
-                return
-            resp.media = {'status': 'success', 'message': f'Nodo {item_id} eliminado exitosamente'}
-        except Exception as e:
-            log.exception(f"Error al eliminar nodo {item_id}")
-            resp.media = {'error': str(e)}
-            resp.status = falcon.HTTP_500
-
-
-class NameResource:
-    """
-    Recurso para consultar nodos específicos por su predicado 'nombre'.
-    """
-
-    def __init__(self, conn):
-        self.conn = conn
-
-    async def on_get(self, req, resp, name):
-        """GET /data/name/{name} — Consulta un nodo por nombre"""
-        try:
-            item = model.get_record_by_name(self.conn.client, name)
-            if not item:
-                resp.media = {'error': f'Nodo con nombre "{name}" no encontrado'}
-                resp.status = falcon.HTTP_404
-                return
-            resp.media = {'status': 'success', 'item': item}
-        except Exception as e:
-            log.exception(f"Error al consultar nodo por nombre {name}")
-            resp.media = {'error': str(e)}
-            resp.status = falcon.HTTP_500
-
-
-
-
-class RelationshipResource:
-    """
-    Recurso para crear relaciones (aristas) entre dos nodos en Dgraph,
-    con soporte opcional para metadatos en la arista (facets).
-    """
-
-    def __init__(self, conn):
-        self.conn = conn
-
-    async def on_post(self, req, resp, item_id):
-        """
-        POST /data/{item_id}/relationships — Crea una arista desde {item_id} hacia otro UID.
-
-        Body esperado:
-        {
-            "to_uid": "0x2",
-            "predicate": "relacionado_con",
-            "facets": { "nota": "ejemplo", "peso": 1 }
-        }
-        """
-        try:
-            body = await req.get_media() or {}
-            to_uid = (body.get('to_uid') or '').strip()
-            predicate = (body.get('predicate') or 'relacionado_con').strip()
-            facets = body.get('facets')
-
-            if not to_uid:
-                resp.media = {'error': 'El campo "to_uid" es requerido'}
-                resp.status = falcon.HTTP_400
-                return
-
-            resultado = model.add_relationship(
-                self.conn.client,
-                from_uid=item_id,
-                to_uid=to_uid,
-                predicate=predicate,
-                facets=facets,
-            )
-            resp.media = {
-                'status': 'created',
-                'message': f'Relación ({predicate}) creada: {item_id} -> {to_uid}',
-                'relationship': resultado,
-            }
-            resp.status = falcon.HTTP_201
-        except ValueError as e:
-            resp.media = {'error': str(e)}
-            resp.status = falcon.HTTP_404
-        except Exception as e:
-            log.exception(f"Error al crear relación desde {item_id}")
-            resp.media = {'error': str(e)}
-            resp.status = falcon.HTTP_500
-
 
 # ---------------------------------------------------------------------------
 # Nuevos resource
 # ---------------------------------------------------------------------------
  
 
- 
+ class PokemonResource:
+    """Recurso para consultas de Pokemon."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    async def on_get(self, req, resp, name):
+        consulta = req.get_param('consulta')
+        opcion = req.get_param_as_int('opcion')
+
+        try:
+            if consulta == 'evoluciones':
+                data = model.get_pokemon_evoluciones(self.conn.client, name)
+            elif consulta == 'preevolucion':
+                data = model.get_pokemon_preevolucion(self.conn.client, name)
+            elif consulta == 'eficiencia':
+                data = model.get_pokemon_eficiencia(self.conn.client, name, opcion)
+            else:
+                raise ValueError('consulta invalida')
+            if not data:
+                resp.media = {'error': f'No se encontraron resultados para Pokemon "{name}"'}
+                resp.status = falcon.HTTP_404
+                return
+            resp.media = {'status': 'success', 'data': data}
+        except ValueError:
+            resp.media = {'error': 'Parametros invalidos: consulta (evoluciones, preevolucion, eficiencia) u opcion (1 a 4)'}
+            resp.status = falcon.HTTP_400
+        except Exception as e:
+            log.exception(f"Error en PokemonResource para {name}")
+            resp.media = {'error': str(e)}
+            resp.status = falcon.HTTP_500
+
+
+class TrainerResource:
+    """Recurso para consultas de entrenadores."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    async def on_get(self, req, resp, name):
+        consulta = req.get_param('consulta')
+        opcion = req.get_param_as_int('opcion')
+
+        if opcion > 4 or opcion < 1:
+            resp.medio = {'error': f'Valores de opcion fuera de rango {opcion}'}
+
+        try:
+            if consulta == 'afiliaciones':
+                data = model.get_entrenador_afi(self.conn.client, name)
+            elif consulta == 'enemistad_org':
+                data = model.get_entrenador_enemistad_org(self.conn.client, name)
+            elif consulta == 'conocidos':
+                data = model.get_entrenador_conocidos(self.conn.client, name)
+            elif consulta == 'amistades':
+                data = model.get_entrenador_amistad(self.conn.client, name)
+            elif consulta == 'enemigos':
+                data = model.get_entrenador_enemigos(self.conn.client, name)
+            elif consulta == 'pokemon_favorito':
+                data = model.get_entrenador_pokemon_favorito(self.conn.client, name, opcion)
+            elif consulta == 'tipo_preferido':
+                data = model.get_entrenador_tipo_preferido(self.conn.client, name, opcion)
+            else:
+                raise ValueError('consulta invalida')
+            if not data:
+                resp.media = {'error': f'No se encontraron datos para el entrenador "{name}"'}
+                resp.status = falcon.HTTP_404
+                return
+            resp.media = {'status': 'success', 'data': data}
+        except ValueError:
+            resp.media = {'error': 'Parametros invalidos: consulta (afiliaciones, enemistad_org, conocidos, amistades, enemigos, pokemon_favorito, tipo_preferido) u opcion (1 a 4)'}
+            resp.status = falcon.HTTP_400
+        except Exception as e:
+            log.exception(f"Error en TrainerResource para {name}")
+            resp.media = {'error': str(e)}
+            resp.status = falcon.HTTP_500
+
+
+class TypeResource:
+    """Recurso para consultas de tipos de Pokemon."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    async def on_get(self, req, resp, name):
+        opcion = req.get_param_as_int('opcion')
+
+        try:
+            data = model.get_tipo_eficiencia(self.conn.client, name, opcion)
+            if not data:
+                resp.media = {'error': f'No se encontraron resultados para el tipo "{name}"'}
+                resp.status = falcon.HTTP_404
+                return
+            resp.media = {'status': 'success', 'data': data}
+        except ValueError:
+            resp.media = {'error': 'El parametro opcion debe ser un entero entre 1 y 4'}
+            resp.status = falcon.HTTP_400
+        except Exception as e:
+            log.exception(f"Error en TypeResource para {name}")
+            resp.media = {'error': str(e)}
+            resp.status = falcon.HTTP_500
+
+
+class OrganizationResource:
+    """Recurso para consultas de organizaciones."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    async def on_get(self, req, resp, name):
+        try:
+            data = model.get_org_efectivos(self.conn.client, name)
+            if not data:
+                resp.media = {'error': f'No se encontraron resultados para la organizacion "{name}"'}
+                resp.status = falcon.HTTP_404
+                return
+            resp.media = {'status': 'success', 'data': data}
+        except Exception as e:
+            log.exception(f"Error en OrganizationResource para {name}")
+            resp.media = {'error': str(e)}
+            resp.status = falcon.HTTP_500
