@@ -133,6 +133,21 @@ def drop_all(client):
   return client.alter(pydgraph.Operation(drop_all=True))
 
 #-----------------------------------------------------------------
+# FUNCIONES INDISPENSABLES.
+#-----------------------------------------------------------------
+
+def M_buscar_pokemon(db, nombre):
+    return mongo_model.get_pokemon(db, name=nombre)
+
+def M_buscar_trainer(db, nombre):
+    resultados = mongo_model.get_trainers(db, name=nombre)
+    return resultados[0] if resultados else None
+
+def M_buscar_organization(db, nombre):
+    return mongo_model.get_organization(db, name=nombre)
+
+
+#-----------------------------------------------------------------
 # NUEVAS DEFINICIONES
 #-----------------------------------------------------------------
 
@@ -153,9 +168,9 @@ EFICACIA = {
 }
 
 BUSQUEDAS_MONGO = {
-    "Pokemon":      ("pokemon_name",      mongo_model.find_pokemon_by_name),
-    "Trainer":      ("trainer_name",      mongo_model.find_trainer_by_name),
-    "Organization": ("organization_name", mongo_model.find_organization_by_name),
+    "Pokemon":      ("pokemon_name",      M_buscar_pokemon),
+    "Trainer":      ("trainer_name",      M_buscar_trainer),
+    "Organization": ("organization_name", M_buscar_organization),
 }
 
 # ---------------------------------------------------------------------------
