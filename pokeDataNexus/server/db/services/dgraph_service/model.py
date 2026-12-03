@@ -22,44 +22,45 @@ DEFAULT_TYPE = 'PokemonData'
 
 SCHEMA = """
 trainer_name: string @index(exact) .
-organization_name: @index(exact) .
+organization_name: string @index(exact) .
 pokemon_name: string @index(exact) .
 ptype_name: string @index(exact) .
+mongo_id: string @index(exact) .
 
-
-AMISTOSO_A: [uid] .
-HOSTIL_A: [uid] .
-CONOCE_A: [uid] .
-
-PREFERENCIA_POR_TIPO: [uid] .
-AFILIADO_A: [uid] .
-PREFERENCIA_DE_POKEMON: [uid] .
-
-INCLINACION_POR: [uid] .
-AFILIADO_A_ORG: [uid] .
-ENEMISTADO_A_ORG: [uid] .
-
-SUPER_EFICAZ_HACIA: [uid] .
-EFICAZ_HACIA: [uid] .
-POCO_EFICAZ_HACIA: [uid] .
-INMUNE_HACIA: [uid] .
-ES_TIPO: [uid] .
-EVOLUCIONA_A: [uid] .
-MEGA_EVOLUCIONA_A: [uid] .
-VARIANTE_A: [uid] .
+AMISTOSO_A: [uid] @reverse .
+HOSTIL_A: [uid] @reverse .
+CONOCE_A: [uid] @reverse .
+PREFERENCIA_POR_TIPO: [uid] @reverse .
+AFILIADO_A: [uid] @reverse .
+PREFERENCIA_DE_POKEMON: [uid] @reverse .
+INCLINACION_POR: [uid] @reverse .
+AFILIADO_A_ORG: [uid] @reverse .
+ENEMISTADO_A_ORG: [uid] @reverse .
+SUPER_EFICAZ_HACIA: [uid] @reverse .
+EFICAZ_HACIA: [uid] @reverse .
+POCO_EFICAZ_HACIA: [uid] @reverse .
+INMUNE_HACIA: [uid] @reverse .
+ES_TIPO: [uid] @reverse .
+EVOLUCIONA_A: [uid] @reverse .
+MEGA_EVOLUCIONA_A: [uid] @reverse .
+VARIANTE_A: [uid] @reverse .
 
 type Trainer {
   trainer_name
+  mongo_id
   AMISTOSO_A
   HOSTIL_A
   CONOCE_A
   PREFERENCIA_POR_TIPO
   AFILIADO_A
+  AFILIADO_A_ORG
+  ENEMISTADO_A_ORG
   PREFERENCIA_DE_POKEMON
 }
 
 type Organization {
   organization_name
+  mongo_id
   INCLINACION_POR
   AFILIADO_A_ORG
   ENEMISTADO_A_ORG
@@ -75,10 +76,12 @@ type P_Type {
 
 type Pokemon {
   pokemon_name
-  weight
+  mongo_id
   ES_TIPO
   EVOLUCIONA_A
-"""
+  MEGA_EVOLUCIONA_A
+  VARIANTE_A
+}
 
 ALL_TYPES = [
   'trainer_name: string @index(exact) .'
