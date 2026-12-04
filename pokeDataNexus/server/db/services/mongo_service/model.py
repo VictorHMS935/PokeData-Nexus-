@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+"""Consultas y operaciones a la base de datos MongoDB en MQL (MongoDB Query Language)."""
+>>>>>>> origin/rama-prueba/dgraph
 #!/usr/bin/env python3
 """
 Capa de modelo de base de datos para MongoDB.
@@ -10,6 +14,7 @@ import time
 from bson.objectid import ObjectId
 from pymongo import MongoClient
 
+<<<<<<< HEAD
 log = logging.getLogger(__name__)
 
 
@@ -64,6 +69,8 @@ class MongoConnection:
             return False
 
 
+=======
+>>>>>>> origin/rama-prueba/dgraph
 # ---------------------------------------------------------------------------
 # Definición de Colecciones e Índices
 # ---------------------------------------------------------------------------
@@ -498,5 +505,8 @@ def compare_pokemon(db, pokedex_a, pokedex_b):
     # Comprueba que existan los dos Pokemon.
     if not result.get('pokemonA') or not result.get('pokemonB'):
         return None
+<<<<<<< HEAD
 
     return serialize_document(result)
+=======
+>>>>>>> origin/rama-prueba/dgraph

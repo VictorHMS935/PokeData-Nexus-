@@ -1,4 +1,8 @@
 """Endpoints y lógica de rutas del servicio de Cassandra."""
+<<<<<<< HEAD
+=======
+"""Endpoints y lógica de rutas del servicio de Cassandra."""
+>>>>>>> origin/rama-prueba/dgraph
 import logging
 from datetime import datetime
 

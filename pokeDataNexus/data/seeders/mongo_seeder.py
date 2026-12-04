@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+"""Seeder para poblar la base de datos MongoDB."""
+>>>>>>> origin/rama-prueba/dgraph
 #!/usr/bin/env python3
 """
 Carga de datos de prueba para el proyecto Pokemon + MongoDB.
@@ -485,4 +489,8 @@ def main():
 
 
 if __name__ == "__main__":
+<<<<<<< HEAD
     raise SystemExit(main())
+=======
+    raise SystemExit(main())
+>>>>>>> origin/rama-prueba/dgraph

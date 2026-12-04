@@ -1,4 +1,8 @@
 """Consultas y operaciones a la base de datos Cassandra en CQL (Cassandra Query Language)."""
+<<<<<<< HEAD
+=======
+"""Consultas y operaciones a la base de datos Cassandra en CQL (Cassandra Query Language)."""
+>>>>>>> origin/rama-prueba/dgraph
 import logging
 from uuid import UUID
 from datetime import datetime
@@ -328,4 +332,8 @@ class CassandraService:
             (global_id, pokemon_type)
         )
 
+<<<<<<< HEAD
         return self._convert_results(rows)
+=======
+        return self._convert_results(rows)
+>>>>>>> origin/rama-prueba/dgraph

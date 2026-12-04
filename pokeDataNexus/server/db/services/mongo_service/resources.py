@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+"""Endpoints y lógica de rutas del servicio de MongoDB."""
+>>>>>>> origin/rama-prueba/dgraph
 #!/usr/bin/env python3
 """
 Clases de recursos Falcon para la API REST con MongoDB.
@@ -14,7 +18,11 @@ log = logging.getLogger(__name__)
 # Health: Comprobar conexion con MongoDB
 # ---------------------------------------------------------------------------
 
+<<<<<<< HEAD
 class HealthResource:
+=======
+class mHealthResource:
+>>>>>>> origin/rama-prueba/dgraph
     """Endpoint para comprobar la disponibilidad de MongoDB."""
 
     def __init__(self, conn):
@@ -50,7 +58,11 @@ class HealthResource:
             resp.status = falcon.HTTP_500
 
 #Creacion de indices
+<<<<<<< HEAD
 class SetupResource:
+=======
+class mSetupResource:
+>>>>>>> origin/rama-prueba/dgraph
     """Endpoint administrativo para inicializar los indices."""
 
     def __init__(self, conn):
@@ -81,7 +93,11 @@ class SetupResource:
 # ---------------------------------------------------------------------------
 # RF-MON-01: Consultar informacion de un Pokemon
 # ---------------------------------------------------------------------------
+<<<<<<< HEAD
 class PokemonResource:
+=======
+class mPokemonResource:
+>>>>>>> origin/rama-prueba/dgraph
     """Recurso para consultar informacion de Pokemon."""
 
     def __init__(self, conn):
@@ -151,7 +167,11 @@ class PokemonResource:
 # ---------------------------------------------------------------------------
 # RF-MON-05: Consultar Pokemon por tipo
 # ---------------------------------------------------------------------------
+<<<<<<< HEAD
 class PokemonTypeResource:
+=======
+class mPokemonTypeResource:
+>>>>>>> origin/rama-prueba/dgraph
     """Recurso para consultar Pokemon pertenecientes a un tipo."""
 
     def __init__(self, conn):
@@ -195,7 +215,11 @@ class PokemonTypeResource:
 # ---------------------------------------------------------------------------
 # RF-MON-06: Consultar tipos de un Pokemon
 # ---------------------------------------------------------------------------
+<<<<<<< HEAD
 class PokemonTypesResource:
+=======
+class mPokemonTypesResource:
+>>>>>>> origin/rama-prueba/dgraph
     """Recurso para consultar los tipos de un Pokemon."""
 
     def __init__(self, conn):
@@ -247,7 +271,11 @@ class PokemonTypesResource:
 # ---------------------------------------------------------------------------
 # RF-MON-08: Comparar estadisticas de dos Pokemon
 # ---------------------------------------------------------------------------
+<<<<<<< HEAD
 class PokemonCompareResource:
+=======
+class mPokemonCompareResource:
+>>>>>>> origin/rama-prueba/dgraph
     """Recurso para comparar estadisticas base de dos Pokemon."""
 
     def __init__(self, conn):
@@ -325,7 +353,11 @@ class PokemonCompareResource:
 # RF-MON-02 y RF-MON-03: Consultar entrenadores
 # ---------------------------------------------------------------------------
 
+<<<<<<< HEAD
 class TrainersResource:
+=======
+class mTrainersResource:
+>>>>>>> origin/rama-prueba/dgraph
     """Recurso para consultar entrenadores por region o nombre."""
 
     def __init__(self, conn):
@@ -374,7 +406,11 @@ class TrainersResource:
 # RF-MON-04: Consultar entrenadores por organizacion
 # ---------------------------------------------------------------------------
 
+<<<<<<< HEAD
 class TrainersByOrganizationResource:
+=======
+class mTrainersByOrganizationResource:
+>>>>>>> origin/rama-prueba/dgraph
     """Recurso para consultar entrenadores de una organizacion."""
 
     def __init__(self, conn):
@@ -428,7 +464,11 @@ class TrainersByOrganizationResource:
 # ---------------------------------------------------------------------------
 # RF-MON-07: Consultar equipo de un entrenador
 # ---------------------------------------------------------------------------
+<<<<<<< HEAD
 class TrainerTeamResource:
+=======
+class mTrainerTeamResource:
+>>>>>>> origin/rama-prueba/dgraph
     """Recurso para consultar los Pokemon actuales de un entrenador."""
 
     def __init__(self, conn):
@@ -477,4 +517,7 @@ class TrainerTeamResource:
 
             resp.status = falcon.HTTP_500
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/rama-prueba/dgraph

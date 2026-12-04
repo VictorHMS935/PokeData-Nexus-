@@ -1,4 +1,8 @@
 """Configuración y conexión a la base de datos Cassandra."""
+<<<<<<< HEAD
+=======
+"""Configuración y conexión a la base de datos Cassandra."""
+>>>>>>> origin/rama-prueba/dgraph
 import logging
 import re
 import time
@@ -407,4 +411,7 @@ def rows_to_dicts(rows):
 
         results.append(record)
     return results
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/rama-prueba/dgraph
