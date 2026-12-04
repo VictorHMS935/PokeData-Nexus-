@@ -1,0 +1,11 @@
+# Dependencias del proyecto
+# cassandra-driver
+# pymongo
+# pydgraph
+# chromadb
+falcon>=3.1.3
+waitress>=3.0.0
+cassandra-driver>=3.29.0
+pymongo>=4.6.0
+pydgraph>=23.0.0
+pandas>=2.1.0
