@@ -1,8 +1,4 @@
 """Configuración y conexión a la base de datos Cassandra."""
-<<<<<<< HEAD
-=======
-"""Configuración y conexión a la base de datos Cassandra."""
->>>>>>> origin/rama-prueba/dgraph
 import logging
 import re
 import time
@@ -360,7 +356,7 @@ def insert_dict(session, table: str, data: dict):
         for column, value in data.items()
     }
     cols = ", ".join(converted_data.keys())
-    placeholders = ", ".join(['%s'] * len(converted_data))
+    placeholders = ", ".join(['?'] * len(converted_data))
 
     query = (
         f"INSERT INTO {table} "
@@ -411,7 +407,3 @@ def rows_to_dicts(rows):
 
         results.append(record)
     return results
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/rama-prueba/dgraph

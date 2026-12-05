@@ -1,10 +1,8 @@
 """Endpoints y lógica de rutas del servicio de Dgraph."""
 
-
-
 import logging
 import falcon
-import model
+from . import model
 
 log = logging.getLogger(__name__)
 
@@ -15,7 +13,7 @@ class pHealthResource:
     def __init__(self, conn):
         self.conn = conn
 
-    async def on_get(self, req, resp):
+    def on_get(self, req, resp):
         """GET /health"""
         if self.conn.is_connected():
             resp.media = {'status': 'healthy', 'database': 'connected'}
@@ -30,7 +28,7 @@ class pSetupResource:
     def __init__(self, conn):
         self.conn = conn
 
-    async def on_post(self, req, resp):
+    def on_post(self, req, resp):
         """POST /setup"""
         try:
             model.set_schema(self.conn.client)
@@ -53,7 +51,7 @@ class pDropResource:
     def __init__(self, conn):
         self.conn = conn
 
-    async def on_post(self, req, resp):
+    def on_post(self, req, resp):
         """POST /drop"""
         try:
             model.drop_all(self.conn.client)
@@ -67,20 +65,18 @@ class pDropResource:
             resp.status = falcon.HTTP_500
 
 
-
 # ---------------------------------------------------------------------------
-# Nuevos resource
+# Nuevos resources
 # ---------------------------------------------------------------------------
- 
 
- class pPokemonResource:
+class pPokemonResource:
     """Recurso para consultas de Pokemon (Dgraph + Mongo)."""
 
     def __init__(self, dgraph_conn, mongo_db):
         self.client = dgraph_conn.client
         self.mongo_db = mongo_db
 
-    async def on_get(self, req, resp, name):
+    def on_get(self, req, resp, name):
         consulta = req.get_param('consulta')
         opcion = req.get_param_as_int('opcion')
 
@@ -120,7 +116,7 @@ class pTrainerResource:
         self.client = dgraph_conn.client
         self.mongo_db = mongo_db
 
-    async def on_get(self, req, resp, name):
+    def on_get(self, req, resp, name):
         consulta = req.get_param('consulta')
         opcion = req.get_param_as_int('opcion')
 
@@ -164,18 +160,24 @@ class pTrainerResource:
 
 
 class pTypeResource:
-    """Recurso para consultas de tipos de Pokemon."""
+    """Recurso para consultas de tipos de Pokemon (Dgraph + Mongo)."""
 
-    def __init__(self, dgraph_conn):
+    def __init__(self, dgraph_conn, mongo_db=None):
         self.client = dgraph_conn.client
+        self.mongo_db = mongo_db
 
-    async def on_get(self, req, resp, name):
+    def on_get(self, req, resp, name):
         opcion = req.get_param_as_int('opcion')
 
         try:
             if opcion not in (1, 2, 3, 4):
                 raise ValueError('opcion fuera de rango')
-            data = model.get_tipo_eficiencia(self.client, name, opcion)
+
+            if self.mongo_db is not None:
+                data = model.consultar_tipo_eficiencia(self.client, self.mongo_db, name, opcion)
+            else:
+                data = model.get_tipo_eficiencia(self.client, name, opcion)
+
             if not data:
                 resp.media = {'error': f'No se encontraron resultados para el tipo "{name}"'}
                 resp.status = falcon.HTTP_404
@@ -198,7 +200,7 @@ class pOrganizationResource:
         self.client = dgraph_conn.client
         self.mongo_db = mongo_db
 
-    async def on_get(self, req, resp, name):
+    def on_get(self, req, resp, name):
         try:
             data = model.consultar_org_efectivos(self.client, self.mongo_db, name)
             if not data:

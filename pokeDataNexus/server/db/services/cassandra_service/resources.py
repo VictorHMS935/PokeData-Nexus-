@@ -1,8 +1,5 @@
 """Endpoints y lógica de rutas del servicio de Cassandra."""
-<<<<<<< HEAD
-=======
 """Endpoints y lógica de rutas del servicio de Cassandra."""
->>>>>>> origin/rama-prueba/dgraph
 import logging
 from datetime import datetime
 
@@ -23,7 +20,7 @@ class HealthResource:
     def __init__(self, connection):
         self.connection = connection
 
-    async def on_get(self, req, resp):
+    def on_get(self, req, resp):
         if self.connection.is_connected():
             resp.media = {
                 "status": "healthy",
@@ -46,7 +43,7 @@ class SetupResource:
     def __init__(self, connection):
         self.connection = connection
 
-    async def on_post(self, req, resp):
+    def on_post(self, req, resp):
         try:
             session = self.connection.session
 
@@ -86,7 +83,7 @@ class DataResource:
     def __init__(self, connection):
         self.connection = connection
 
-    async def on_get(self, req, resp):
+    def on_get(self, req, resp):
         try:
             table = req.get_param("table")
             limit = req.get_param_as_int("limit") or 100
@@ -118,9 +115,9 @@ class DataResource:
             resp.media = {"error": str(e)}
             resp.status = falcon.HTTP_500
 
-    async def on_post(self, req, resp):
+    def on_post(self, req, resp):
         try:
-            body = await req.get_media()
+            body = req.get_media()
 
             if not isinstance(body, dict) or not body:
                 raise ValueError("Se requiere un cuerpo JSON")
@@ -173,6 +170,8 @@ class AnalyticsResource:
 
     def __init__(self, connection):
         self.connection = connection
+        if getattr(connection, "keyspace", None):
+            connection.session.set_keyspace(connection.keyspace)
         self.service = CassandraService(connection.session)
 
     def get_required(self, req, name):
@@ -213,7 +212,7 @@ class AnalyticsResource:
 
         return order
 
-    async def on_get(self, req, resp):
+    def on_get(self, req, resp):
 
         try:
             operation = self.get_required(req, "operation")

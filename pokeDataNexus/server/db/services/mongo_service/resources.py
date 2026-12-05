@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 """Endpoints y lógica de rutas del servicio de MongoDB."""
->>>>>>> origin/rama-prueba/dgraph
 #!/usr/bin/env python3
 """
 Clases de recursos Falcon para la API REST con MongoDB.
@@ -9,7 +6,7 @@ Expone endpoints estándar para comprobación de salud, inicialización de índi
 """
 import logging
 import falcon
-import model
+from . import model
 
 log = logging.getLogger(__name__)
 
@@ -18,17 +15,13 @@ log = logging.getLogger(__name__)
 # Health: Comprobar conexion con MongoDB
 # ---------------------------------------------------------------------------
 
-<<<<<<< HEAD
-class HealthResource:
-=======
 class mHealthResource:
->>>>>>> origin/rama-prueba/dgraph
     """Endpoint para comprobar la disponibilidad de MongoDB."""
 
     def __init__(self, conn):
         self.conn = conn
 
-    async def on_get(self, req, resp):
+    def on_get(self, req, resp):
         """GET /health"""
 
         try:
@@ -58,17 +51,13 @@ class mHealthResource:
             resp.status = falcon.HTTP_500
 
 #Creacion de indices
-<<<<<<< HEAD
-class SetupResource:
-=======
 class mSetupResource:
->>>>>>> origin/rama-prueba/dgraph
     """Endpoint administrativo para inicializar los indices."""
 
     def __init__(self, conn):
         self.conn = conn
 
-    async def on_post(self, req, resp):
+    def on_post(self, req, resp):
         """POST /setup"""
 
         try:
@@ -93,17 +82,13 @@ class mSetupResource:
 # ---------------------------------------------------------------------------
 # RF-MON-01: Consultar informacion de un Pokemon
 # ---------------------------------------------------------------------------
-<<<<<<< HEAD
-class PokemonResource:
-=======
 class mPokemonResource:
->>>>>>> origin/rama-prueba/dgraph
     """Recurso para consultar informacion de Pokemon."""
 
     def __init__(self, conn):
         self.conn = conn
 
-    async def on_get(self, req, resp):
+    def on_get(self, req, resp):
         """GET /pokemon?name=... o /pokemon?pokedex_number=..."""
 
         try:
@@ -167,17 +152,13 @@ class mPokemonResource:
 # ---------------------------------------------------------------------------
 # RF-MON-05: Consultar Pokemon por tipo
 # ---------------------------------------------------------------------------
-<<<<<<< HEAD
-class PokemonTypeResource:
-=======
 class mPokemonTypeResource:
->>>>>>> origin/rama-prueba/dgraph
     """Recurso para consultar Pokemon pertenecientes a un tipo."""
 
     def __init__(self, conn):
         self.conn = conn
 
-    async def on_get(self, req, resp):
+    def on_get(self, req, resp):
         """GET /pokemon/tipo?type=Electric"""
 
         try:
@@ -215,17 +196,13 @@ class mPokemonTypeResource:
 # ---------------------------------------------------------------------------
 # RF-MON-06: Consultar tipos de un Pokemon
 # ---------------------------------------------------------------------------
-<<<<<<< HEAD
-class PokemonTypesResource:
-=======
 class mPokemonTypesResource:
->>>>>>> origin/rama-prueba/dgraph
     """Recurso para consultar los tipos de un Pokemon."""
 
     def __init__(self, conn):
         self.conn = conn
 
-    async def on_get(self, req, resp):
+    def on_get(self, req, resp):
         """GET /pokemon/tipos?name=Pikachu"""
 
         try:
@@ -271,17 +248,13 @@ class mPokemonTypesResource:
 # ---------------------------------------------------------------------------
 # RF-MON-08: Comparar estadisticas de dos Pokemon
 # ---------------------------------------------------------------------------
-<<<<<<< HEAD
-class PokemonCompareResource:
-=======
 class mPokemonCompareResource:
->>>>>>> origin/rama-prueba/dgraph
     """Recurso para comparar estadisticas base de dos Pokemon."""
 
     def __init__(self, conn):
         self.conn = conn
 
-    async def on_get(self, req, resp):
+    def on_get(self, req, resp):
         """GET /pokemon/comparar?pokedex_a=25&pokedex_b=6"""
 
         try:
@@ -353,17 +326,13 @@ class mPokemonCompareResource:
 # RF-MON-02 y RF-MON-03: Consultar entrenadores
 # ---------------------------------------------------------------------------
 
-<<<<<<< HEAD
-class TrainersResource:
-=======
 class mTrainersResource:
->>>>>>> origin/rama-prueba/dgraph
     """Recurso para consultar entrenadores por region o nombre."""
 
     def __init__(self, conn):
         self.conn = conn
 
-    async def on_get(self, req, resp):
+    def on_get(self, req, resp):
         """GET /entrenadores?region=... o ?name=..."""
 
         try:
@@ -406,17 +375,13 @@ class mTrainersResource:
 # RF-MON-04: Consultar entrenadores por organizacion
 # ---------------------------------------------------------------------------
 
-<<<<<<< HEAD
-class TrainersByOrganizationResource:
-=======
 class mTrainersByOrganizationResource:
->>>>>>> origin/rama-prueba/dgraph
     """Recurso para consultar entrenadores de una organizacion."""
 
     def __init__(self, conn):
         self.conn = conn
 
-    async def on_get(self, req, resp):
+    def on_get(self, req, resp):
         """GET /entrenadores/organizacion?name=Team Rocket"""
 
         try:
@@ -464,17 +429,13 @@ class mTrainersByOrganizationResource:
 # ---------------------------------------------------------------------------
 # RF-MON-07: Consultar equipo de un entrenador
 # ---------------------------------------------------------------------------
-<<<<<<< HEAD
-class TrainerTeamResource:
-=======
 class mTrainerTeamResource:
->>>>>>> origin/rama-prueba/dgraph
     """Recurso para consultar los Pokemon actuales de un entrenador."""
 
     def __init__(self, conn):
         self.conn = conn
 
-    async def on_get(self, req, resp):
+    def on_get(self, req, resp):
         """GET /entrenadores/equipo?name=Ash Ketchum"""
 
         try:
@@ -517,7 +478,3 @@ class mTrainerTeamResource:
 
             resp.status = falcon.HTTP_500
 
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/rama-prueba/dgraph

@@ -1,4 +1,161 @@
-Cliente único de la aplicación (interfaz por consola CLI, página web, app de escritorio, etc.).
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokéBDNR — Panel Multi-Base de Datos</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>PokéBDNR</h1>
+      <span class="subtitle">MongoDB · Dgraph · Cassandra</span>
+    </div>
+    <div id="health-badges" class="health-badges">
+      <span class="badge pending">MongoDB</span>
+      <span class="badge pending">Dgraph</span>
+      <span class="badge pending">Cassandra</span>
+    </div>
+  </header>
 
-Este puede estar escrito en cualquier lenguaje de programación, sólo debe ser capaz de ejecutar las consultas definidas en
-los requerimientos del proyecto.
+  <nav class="tabs">
+    <button class="tab active" data-tab="mongo">MongoDB (Catálogo)</button>
+    <button class="tab" data-tab="dgraph">Dgraph (Grafo)</button>
+    <button class="tab" data-tab="cassandra">Cassandra (Analítica)</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB MONGODB -->
+    <section id="tab-mongo" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Buscar Pokémon</h2>
+          <div class="row">
+            <input id="mongo-pk-name" type="text" placeholder="Nombre (ej. Pikachu)" />
+            <button onclick="queryMongoPokemonByName()">Buscar</button>
+          </div>
+          <div class="row">
+            <input id="mongo-pk-dex" type="number" placeholder="Nº Pokédex (ej. 25)" />
+            <button onclick="queryMongoPokemonByDex()">Por Nº</button>
+          </div>
+          <div class="row">
+            <input id="mongo-pk-type" type="text" placeholder="Tipo (ej. Electric)" />
+            <button onclick="queryMongoPokemonByType()">Por Tipo</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Comparar Pokémon</h2>
+          <div class="row">
+            <input id="cmp-a" type="number" placeholder="Pokédex A (ej. 25)" value="25" />
+            <input id="cmp-b" type="number" placeholder="Pokédex B (ej. 6)" value="6" />
+            <button onclick="comparePokemon()">Comparar</button>
+          </div>
+
+          <h2 class="mt">Entrenadores y Equipos</h2>
+          <div class="row">
+            <input id="mongo-tr-name" type="text" placeholder="Entrenador (ej. Ash Ketchum)" value="Ash Ketchum" />
+            <button onclick="queryTrainerTeam()">Ver Equipo</button>
+          </div>
+          <div class="row">
+            <input id="mongo-org-name" type="text" placeholder="Organización (ej. Team Rocket)" value="Team Rocket" />
+            <button onclick="queryTrainersByOrg()">Miembros</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="card-header">
+          <h3>Resultado MongoDB</h3>
+          <span id="mongo-endpoint" class="endpoint-tag"></span>
+        </div>
+        <div id="mongo-visual"></div>
+        <pre id="mongo-output" class="json-box">Ejecuta una consulta para ver resultados...</pre>
+      </div>
+    </section>
+
+    <!-- TAB DGRAPH -->
+    <section id="tab-dgraph" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Grafo de Pokémon y Tipos</h2>
+          <div class="row">
+            <input id="dg-pk-name" type="text" placeholder="Pokémon (ej. Pikachu)" value="Pikachu" />
+            <select id="dg-pk-query">
+              <option value="evoluciones">Evoluciones</option>
+              <option value="eficiencia">Eficiencia de Tipos</option>
+            </select>
+            <select id="dg-pk-opt">
+              <option value="1">Opción 1</option>
+              <option value="2">Opción 2</option>
+              <option value="3">Opción 3</option>
+              <option value="4">Opción 4</option>
+            </select>
+            <button onclick="queryDgraphPokemon()">Consultar</button>
+          </div>
+
+          <div class="row mt">
+            <input id="dg-type-name" type="text" placeholder="Tipo (ej. Fire)" value="Fire" />
+            <select id="dg-type-opt">
+              <option value="1">Súper eficaz (1)</option>
+              <option value="2">Eficaz (2)</option>
+              <option value="3">Poco eficaz (3)</option>
+              <option value="4">Inmune (4)</option>
+            </select>
+            <button onclick="queryDgraphType()">Ver Tipo</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Red de Entrenadores y Organizaciones</h2>
+          <div class="row">
+            <input id="dg-tr-name" type="text" placeholder="Entrenador (ej. Ash Ketchum)" value="Ash Ketchum" />
+            <select id="dg-tr-query">
+              <option value="amistades">Amistades / Conocidos</option>
+              <option value="afiliaciones">Afiliaciones</option>
+              <option value="preferencias">Preferencias</option>
+            </select>
+            <button onclick="queryDgraphTrainer()">Consultar</button>
+          </div>
+
+          <div class="row mt">
+            <input id="dg-org-name" type="text" placeholder="Organización (ej. Team Rocket)" value="Team Rocket" />
+            <button onclick="queryDgraphOrg()">Ver Organización</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="card-header">
+          <h3>Resultado Dgraph</h3>
+          <span id="dgraph-endpoint" class="endpoint-tag"></span>
+        </div>
+        <pre id="dgraph-output" class="json-box">Ejecuta una consulta de grafo para ver resultados...</pre>
+      </div>
+    </section>
+
+    <!-- TAB CASSANDRA -->
+    <section id="tab-cassandra" class="panel">
+      <div class="card">
+        <h2>Consultas Analíticas en Cassandra</h2>
+        <div class="row">
+          <input id="cass-path" type="text" value="/cassandra/analytics" placeholder="/cassandra/analytics?..." />
+          <button onclick="queryCassandra()">Ejecutar Consulta</button>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="card-header">
+          <h3>Resultado Cassandra</h3>
+          <span id="cassandra-endpoint" class="endpoint-tag"></span>
+        </div>
+        <pre id="cassandra-output" class="json-box">Ejecuta una consulta analítica para ver resultados...</pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

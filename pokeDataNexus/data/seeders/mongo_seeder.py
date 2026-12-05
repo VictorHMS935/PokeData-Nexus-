@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 """Seeder para poblar la base de datos MongoDB."""
->>>>>>> origin/rama-prueba/dgraph
 #!/usr/bin/env python3
 """
 Carga de datos de prueba para el proyecto Pokemon + MongoDB.
@@ -456,8 +453,10 @@ def main():
         # Crea los mismos indices definidos en server/model.py.
         # Se importa al final para mantener este script alineado con el modelo.
         script_dir = os.path.dirname(os.path.abspath(__file__))
-        if script_dir not in sys.path:
-            sys.path.insert(0, script_dir)
+        project_root = os.path.abspath(os.path.join(script_dir, "..", ".."))
+        mongo_service_dir = os.path.join(project_root, "server", "db", "services", "mongo_service")
+        if mongo_service_dir not in sys.path:
+            sys.path.insert(0, mongo_service_dir)
         from model import create_indexes
         created_indexes = create_indexes(db)
 
@@ -489,8 +488,4 @@ def main():
 
 
 if __name__ == "__main__":
-<<<<<<< HEAD
     raise SystemExit(main())
-=======
-    raise SystemExit(main())
->>>>>>> origin/rama-prueba/dgraph

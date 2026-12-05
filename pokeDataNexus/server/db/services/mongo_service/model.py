@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 """Consultas y operaciones a la base de datos MongoDB en MQL (MongoDB Query Language)."""
->>>>>>> origin/rama-prueba/dgraph
 #!/usr/bin/env python3
 """
 Capa de modelo de base de datos para MongoDB.
@@ -13,64 +10,7 @@ import logging
 import time
 from bson.objectid import ObjectId
 from pymongo import MongoClient
-
-<<<<<<< HEAD
 log = logging.getLogger(__name__)
-
-
-# ---------------------------------------------------------------------------
-# Conexión a MongoDB
-# ---------------------------------------------------------------------------
-
-class MongoConnection:
-
-    def __init__(self, host='localhost', port=27017, database='pokemon_db'):
-        self.host = host
-        self.port = port
-        self.database_name = database
-        self.client = None
-        self.db = None
-
-    def connect(self, retries=5, delay=5):
-        last_exc = None
-        for attempt in range(1, retries + 1):
-            try:
-                log.info(f"Conectando a MongoDB en {self.host}:{self.port} (intento {attempt}/{retries})")
-                self.client = MongoClient(
-                    host=self.host,
-                    port=self.port,
-                    serverSelectionTimeoutMS=5000,
-                )
-                # Verificar conectividad inmediata con ping
-                self.client.admin.command('ping')
-                self.db = self.client[self.database_name]
-                return True
-            except Exception as e:
-                last_exc = e
-                log.warning(f"Fallo de conexión ({attempt}/{retries}): {e}")
-                if attempt < retries:
-                    time.sleep(delay)
-        raise last_exc
-
-    def close(self):
-        if self.client:
-            try:
-                self.client.close()
-            except Exception:
-                pass
-
-    def is_connected(self):
-        if self.client is None:
-            return False
-        try:
-            self.client.admin.command('ping')
-            return True
-        except Exception:
-            return False
-
-
-=======
->>>>>>> origin/rama-prueba/dgraph
 # ---------------------------------------------------------------------------
 # Definición de Colecciones e Índices
 # ---------------------------------------------------------------------------
@@ -496,6 +436,7 @@ def compare_pokemon(db, pokedex_a, pokedex_b):
     results = list(
         db['pokemon'].aggregate(pipeline)
     )
+    
 
     if not results:
         return None
@@ -505,8 +446,4 @@ def compare_pokemon(db, pokedex_a, pokedex_b):
     # Comprueba que existan los dos Pokemon.
     if not result.get('pokemonA') or not result.get('pokemonB'):
         return None
-<<<<<<< HEAD
-
-    return serialize_document(result)
-=======
->>>>>>> origin/rama-prueba/dgraph
+    return result
