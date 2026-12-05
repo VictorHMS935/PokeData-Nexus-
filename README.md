@@ -25,7 +25,7 @@ Utiliza:
 2. Mongo: su proposito es construir y almacenar todo tipo de entidades como los 
    pokemones, entrenadores y organizaciones.
 
-3. Dgprah> su proposita va hacia la extraccion de datos por relaciones. El
+3. Dgprah: su proposita va hacia la extraccion de datos por relaciones. El
    Usuario podra ver que entrenadores se conocen, como los pokemones se 
    contrarestan entre si y como las organizaciones se relacionan con el 
    entrenaor,
