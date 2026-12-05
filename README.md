@@ -8,36 +8,27 @@ Plantilla (template) para el proyecto final de la materia de **Bases de Datos No
 
 | Nombre | Expediente |
 | :--- | :--- |
-| *Nombre Completo 1* | *XXXXXX* |
-| *Nombre Completo 2* | *XXXXXX* |
-| *Nombre Completo 3* | *XXXXXX* |
+| Daniel Isrrael Contreras Mendoza | 757541 |
+| Victor Hugo Magallan Salas  | 759484 |
+| Paulina Campillo Baldwin  | 756993 |
 
 ---
 
 ## Descripción del Proyecto
 
-Descripción general del proyecto, expresado en 2 párrafos.
+DataPK es un proyecto que busca ofrecer al gobierno del mundo de Pokemon una forma de guardar, organizar y extraer inofrmacion importante de pokemons, entrendaores, enfrentamientos, capturas, etc.
 
----
+Utiliza:
+1. Cassandra: diseniada con la intencion de guardar registros. Pueden ser registros
+   Tanto de aparicion, captura y caracteristicas.
 
-## Flujo de Trabajo (Workflow - Draft Inicial)
+2. Mongo: su proposito es construir y almacenar todo tipo de entidades como los 
+   pokemones, entrenadores y organizaciones.
 
-
-
-1. **Inserción / Carga de Datos:**
-   <!-- Explicar qué scripts o comandos se corren para poblar las bases de datos (ej. python data/seeders/seed.py) -->
-   - *Comando / Script:* 
-   - *Detalles:* 
-
-2. **Ejecución del Servidor / Backend:**
-   <!-- Explicar cómo se levanta la API o los servicios de bases de datos -->
-   - *Comando:* 
-   - *Detalles:* 
-
-3. **Ejecución de Consultas y Cliente:**
-   <!-- Explicar cómo se van a correr las consultas (vía CLI, frontend, Postman, etc.) -->
-   - *Comando / Interfaz:* 
-   - *Detalles:* 
+3. Dgprah> su proposita va hacia la extraccion de datos por relaciones. El
+   Usuario podra ver que entrenadores se conocen, como los pokemones se 
+   contrarestan entre si y como las organizaciones se relacionan con el 
+   entrenaor,
 
 ---
 
@@ -88,6 +79,11 @@ iteso-bdnr-final-project-template/
 ├── README.md                           # Descripción del proyecto.
 └── requirements.txt                    # cassandra-driver, pymongo, pydgraph, ...
 ```
+
+## Elementos diseniados puramente con IA
+
+1. Seeders
+2. Cliente
 
 ## Requisitos y Configuración
 
